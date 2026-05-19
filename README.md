@@ -6,7 +6,10 @@ Plattform zur Vermittlung von Tierbetreuung während Urlauben — Tierhalter pub
 
 ## 🌐 Live-Demo
 
-**→ [https://pawcation.up.railway.app](https://pawcation.up.railway.app) ←**
+**Primary (Railway):** [pawcation.up.railway.app](https://pawcation.up.railway.app)
+**Backup (Fly.io, dieser Fork):** [pawsitters-vincent.fly.dev](https://pawsitters-vincent.fly.dev)
+
+> Dieser Fork enthält eine zusätzliche Fly.io-Deployment-Konfiguration als Backup während eines Railway-Ausfalls. Setup-Anleitung: [`docs/DEPLOYMENT_FLY.md`](docs/DEPLOYMENT_FLY.md).
 
 Mit den Demo-Logins unten direkt einloggen — Daten werden beim Container-Restart automatisch neu geseedet.
 
@@ -143,12 +146,17 @@ Profil wechseln via `SPRING_PROFILES_ACTIVE=prod` oder in `application.yaml`.
 
 ## 🐳 Deployment
 
-Live unter **[pawcation.up.railway.app](https://pawcation.up.railway.app)** — deployed via [Railway](https://railway.app) mit Auto-Deploy bei jedem `main`-Push.
+Plattform-portabel — gleicher Container, zwei Deploy-Ziele:
+
+| Plattform | URL | Auto-Deploy | Doku |
+|---|---|---|---|
+| **Railway** (primary) | [pawcation.up.railway.app](https://pawcation.up.railway.app) | bei `main`-Push | — |
+| **Fly.io** (Backup) | [pawsitters-vincent.fly.dev](https://pawsitters-vincent.fly.dev) | via GitHub Actions, bei `main`-Push | [`docs/DEPLOYMENT_FLY.md`](docs/DEPLOYMENT_FLY.md) |
 
 ### Stack
 - **Multi-stage `Dockerfile`** (~250 MB Final-Image, Non-root User)
-- **Railway** (Free-Tier via GitHub Student Pack)
-- **Auto-Deploy**: Push zu `main` → Railway baut Image → live nach ~3 Min
+- **Railway** + **Fly.io** (beide Free-Tier-fähig)
+- **Auto-Deploy**: Push zu `main` → Container-Build → live nach ~3 Min
 
 ### Lokal mit Docker testen
 ```bash
