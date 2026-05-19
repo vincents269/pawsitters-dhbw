@@ -1,0 +1,56 @@
+# fly.toml — Pawsitters auf Fly.io
+#
+# Drop-in-Ersatz für die Railway-Konfiguration. Verwendet das vorhandene
+# Multi-stage Dockerfile, das Prod-Profil aus `application.yaml` und
+# Flyway-Migrationen, die Spring Boot beim Container-Start automatisch fährt.
+#
+# Setup-Schritte siehe `docs/DEPLOYMENT_FLY.md`.
+
+# Globaler App-Name (auf Fly.io eindeutig).
+# Falls dieser Name bereits vergeben ist, einfach hier anpassen und
+# anschließend `flyctl apps create <name>` oder `flyctl launch --no-deploy` neu.
+app = "pawsitters-vincent"
+
+# Frankfurt — geringste Latenz für DE/EU-Demo.
+primary_region = "fra"
+
+# Kill-Switch: Deploy bricht ab, wenn der neue Container nicht innerhalb
+# der Grace-Period auf /actuator/health antwortet (siehe http_service.checks).
+kill_signal = "SIGINT"
+kill_timeout = "30s"
+
+[build]
+  # Verwendet das bestehende Dockerfile im Repo-Root.
+
+[env]
+  # Aktiviert den Prod-Profil in application.yaml (Flyway + PostgreSQL + ddl-auto: validate).
+  SPRING_PROFILES_ACTIVE = "prod"
+  # JVM respektiert die Container-Memory-Limits (statt heuristisch die Host-RAM zu raten)
+  # und nutzt bis zu 75 % der zugewiesenen 512 MB für den Heap. Wichtig bei kleinen VMs.
+  JAVA_TOOL_OPTIONS = "-XX:MaxRAMPercentage=75.0"
+
+[http_service]
+  internal_port = 8080
+  force_https = true
+  # Always-on für die Demo — kein Cold-Start-Risiko vor der Präsentation.
+  auto_stop_machines = "off"
+  auto_start_machines = false
+  min_machines_running = 1
+  processes = ["app"]
+
+  # Healthcheck gegen Spring Boot Actuator.
+  # grace_period großzügig wegen Flyway-Migrations + Hibernate-Schema-Validation
+  # beim ersten Start.
+  [[http_service.checks]]
+    interval = "30s"
+    method = "GET"
+    path = "/actuator/health"
+    timeout = "5s"
+    grace_period = "60s"
+
+[[vm]]
+  # 512 MB reichen für Spring Boot 4 mit der MaxRAMPercentage-Tuning oben.
+  # Falls Heap-OOM beim Start: auf "1gb" hochziehen.
+  memory = "512mb"
+  cpu_kind = "shared"
+  cpus = 1

@@ -1,0 +1,22 @@
+name: Fly Deploy
+
+# Auto-Deploy auf Fly.io bei jedem main-Push — entspricht dem ursprünglichen
+# Railway-Verhalten. Voraussetzung: Repository-Secret FLY_API_TOKEN ist gesetzt.
+# Setup-Anleitung in docs/DEPLOYMENT_FLY.md.
+
+on:
+  push:
+    branches: [ main ]
+  workflow_dispatch:
+
+jobs:
+  deploy:
+    name: Deploy app
+    runs-on: ubuntu-latest
+    concurrency: deploy-group
+    steps:
+      - uses: actions/checkout@v4
+      - uses: superfly/flyctl-actions/setup-flyctl@master
+      - run: flyctl deploy --remote-only
+        env:
+          FLY_API_TOKEN: ${{ secrets.FLY_API_TOKEN }}
